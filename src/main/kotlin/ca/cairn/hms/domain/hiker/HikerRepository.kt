@@ -7,5 +7,7 @@ interface HikerRepository {
 
     fun findByEmail(email: String): Hiker?
 
+    fun findAll(): List<Hiker>
+
     fun save(hiker: Hiker)
 }

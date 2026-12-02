@@ -4,6 +4,7 @@ import ca.cairn.hms.domain.hiker.LeaderCertification
 import ca.cairn.hms.domain.shared.Actor
 import ca.cairn.hms.domain.shared.DomainEventEmitter
 import ca.cairn.hms.domain.shared.EntityNotFoundException
+import ca.cairn.hms.domain.shared.GeoPoint
 import ca.cairn.hms.domain.shared.violation
 import ca.cairn.hms.domain.trail.Trail
 import org.springframework.stereotype.Service
@@ -27,6 +28,30 @@ class HikeFacade(
             .filter { it.status == HikeStatus.OPEN }
             .sortedBy { it.schedule.startDateTime }
 
+    /** Toutes les randonnées, triées par date de début. */
+    fun findAllHikes(): List<Hike> = hikeRepository.findAll().sortedBy { it.schedule.startDateTime }
+
+    /** Randonnées créées par un organisateur, triées par date de début. */
+    fun findHikesOrganizedBy(organizerId: UUID): List<Hike> = findAllHikes().filter { it.organizerId == organizerId }
+
+    /** Randonnées ouvertes ou complètes dont la date limite d'inscription est atteinte (à fermer par le système). */
+    fun findHikesDueForClosing(today: LocalDate): List<Hike> =
+        hikeRepository.findAll().filter { it.acceptsSignUps() && it.schedule.isDeadlineReached(today) }
+
+    /** Randonnées non annulées qui ont lieu à la date donnée (rappels de la veille). */
+    fun findHikesStartingOn(date: LocalDate): List<Hike> =
+        hikeRepository.findAll().filter { it.status != HikeStatus.CANCELLED && it.schedule.startDate == date }
+
+    /** Randonnées d'un sentier dont la date se situe dans la période (bornes incluses). */
+    fun findHikesOnTrail(
+        trailId: String,
+        from: LocalDate,
+        to: LocalDate,
+    ): List<Hike> =
+        hikeRepository.findAll()
+            .filter { it.trailId == trailId && !it.schedule.startDate.isBefore(from) && !it.schedule.startDate.isAfter(to) }
+            .sortedBy { it.schedule.startDateTime }
+
     @Suppress("LongParameterList")
     fun createHike(
         organizerId: UUID,
@@ -39,6 +64,7 @@ class HikeFacade(
         signUpDeadline: LocalDate,
         capacity: Int,
         now: LocalDateTime,
+        meetingPoint: GeoPoint? = null,
     ): Hike {
         val date = startDateTime.toLocalDate()
         if (!trail.hikingAllowed) violation("randonnée non permise sur ce sentier")
@@ -48,8 +74,12 @@ class HikeFacade(
         if (!certification.isValidOn(date)) violation("certification expirée à la date de la randonnée")
         if (capacity <= 0) violation("capacité invalide")
         if (title.isBlank()) violation("informations incomplètes")
+        if (meetingPoint != null && (trail.distanceTo(meetingPoint) ?: 0.0) > MAX_MEETING_POINT_DISTANCE_METERS) {
+            violation("point de rencontre trop éloigné du sentier")
+        }
 
-        val hike = hikeFactory.createHike(organizerId, trail.id, title, description, schedule, trail.difficulty, capacity, now)
+        val hike =
+            hikeFactory.createHike(organizerId, trail.id, title, description, schedule, trail.difficulty, capacity, now, meetingPoint)
         hikeRepository.save(hike)
         eventEmitter.emit(HikeCreated(hike.id, organizerId, now))
         return hike
@@ -98,5 +128,10 @@ class HikeFacade(
         hike.cancel(by, reason, now)
         hikeRepository.save(hike)
         eventEmitter.emit(HikeCancelled(hike.id, reason, by, now))
+    }
+
+    companion object {
+        /** Distance maximale entre le point de rencontre et le tracé du sentier. */
+        const val MAX_MEETING_POINT_DISTANCE_METERS = 5_000.0
     }
 }

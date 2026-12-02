@@ -7,5 +7,7 @@ interface SignUpRepository {
 
     fun findByHikeId(hikeId: UUID): List<SignUp>
 
+    fun findByHikerId(hikerId: UUID): List<SignUp>
+
     fun save(signUp: SignUp)
 }

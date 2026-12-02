@@ -1,0 +1,73 @@
+<div class="container page">
+  <p class="eyebrow">Adhésion</p>
+  <h1 class="page-title">Devenir <span class="highlight">membre</span></h1>
+  <p class="muted">L'adhésion se fait sur invitation : utilisez le code reçu du club.</p>
+
+  <form class="panel" [formGroup]="form" (ngSubmit)="submit()">
+    @if (error()) {
+      <div class="alert alert-error" role="alert">{{ error() }}</div>
+    }
+
+    <h2>Compte</h2>
+    <div class="form-grid">
+      <div class="field full">
+        <label for="code">Code d'invitation</label>
+        <input id="code" class="input" formControlName="invitationCode" placeholder="CAIRN-2026-0001" />
+      </div>
+      <div class="field">
+        <label for="email">Courriel (identifiant)</label>
+        <input id="email" class="input" type="email" formControlName="email" autocomplete="email" />
+      </div>
+      <div class="field">
+        <label for="password">Mot de passe</label>
+        <input id="password" class="input" type="password" formControlName="password" autocomplete="new-password" />
+        <span class="hint">Au moins 8 caractères.</span>
+      </div>
+    </div>
+
+    <h2>Informations personnelles</h2>
+    <div class="form-grid">
+      <div class="field"><label for="first">Prénom</label><input id="first" class="input" formControlName="firstName" /></div>
+      <div class="field"><label for="last">Nom</label><input id="last" class="input" formControlName="lastName" /></div>
+      <div class="field"><label for="phone">Téléphone</label><input id="phone" class="input" type="tel" formControlName="phoneNumber" /></div>
+      <div class="field"><label for="dob">Date de naissance</label><input id="dob" class="input" type="date" formControlName="dateOfBirth" /></div>
+      <div class="field full"><label for="address">Adresse</label><input id="address" class="input" formControlName="homeAddress" /></div>
+      <div class="field">
+        <label for="skill">Niveau d'habileté</label>
+        <select id="skill" class="input" formControlName="skillLevel">
+          @for (s of skillLevels; track s) {
+            <option [value]="s">{{ skillLabel[s] }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <h2>Personne-ressource en cas d'urgence</h2>
+    <div class="form-grid">
+      <div class="field"><label for="ecName">Nom</label><input id="ecName" class="input" formControlName="emergencyName" /></div>
+      <div class="field"><label for="ecPhone">Téléphone</label><input id="ecPhone" class="input" type="tel" formControlName="emergencyPhone" /></div>
+    </div>
+
+    <h2>Décharge de responsabilité</h2>
+    <div class="waiver">
+      Je reconnais que la randonnée comporte des risques (terrain accidenté, conditions météorologiques, faune) et j'accepte d'y participer
+      à mes propres risques. Je m'engage à suivre les consignes du chef de randonnée et les règlements du parc de la Gatineau.
+    </div>
+    @if (isMinor()) {
+      <div class="alert alert-info">Le membre est mineur : la décharge doit être acceptée par son tuteur légal.</div>
+      <div class="field">
+        <label for="guardian">Nom du tuteur légal</label>
+        <input id="guardian" class="input" formControlName="legalGuardianName" />
+      </div>
+    }
+    <label class="checkbox actions">
+      <input type="checkbox" formControlName="waiverAccepted" />
+      <span>{{ isMinor() ? 'En tant que tuteur légal, j’accepte' : 'J’accepte' }} la décharge de responsabilité.</span>
+    </label>
+
+    <div class="actions">
+      <button class="btn btn-primary" type="submit" [disabled]="busy()">Créer mon compte</button>
+      <a routerLink="/connexion">J'ai déjà un compte</a>
+    </div>
+  </form>
+</div>

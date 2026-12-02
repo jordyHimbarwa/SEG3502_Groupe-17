@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="1000" height="640" fill="#fff"/>
+  <text x="20" y="28" font-size="18" font-weight="bold">Maquette filaire 3 — Créer une randonnée (route « /organisateur/nouvelle »)</text>
+  <g stroke="#333" stroke-width="1.5" fill="none">
+    <rect x="20" y="45" width="960" height="50" fill="#eee"/>
+    <rect x="40" y="150" width="450" height="470" rx="14"/>
+    <rect x="60" y="195" width="410" height="30"/>
+    <rect x="60" y="275" width="410" height="30"/>
+    <rect x="60" y="325" width="410" height="60"/>
+    <rect x="60" y="405" width="195" height="30"/><rect x="275" y="405" width="195" height="30"/>
+    <rect x="60" y="455" width="195" height="30"/><rect x="275" y="455" width="195" height="30"/>
+    <rect x="60" y="505" width="410" height="30"/>
+    <rect x="60" y="570" width="160" height="30" rx="15" fill="#bbb"/><rect x="235" y="570" width="100" height="30" rx="15"/>
+    <rect x="510" y="150" width="450" height="470" rx="14"/>
+    <rect x="530" y="220" width="410" height="290" rx="12" fill="#e9f2e9"/>
+    <polyline points="560,450 620,400 680,420 730,350 800,380 880,300" stroke="#2a9" stroke-width="5"/>
+    <circle cx="560" cy="450" r="10" fill="#fff"/>
+    <circle cx="700" cy="440" r="11" fill="#ccc"/>
+    <rect x="530" y="530" width="220" height="70" rx="8" fill="#eee"/>
+  </g>
+  <g fill="#333">
+    <text x="40" y="125" font-size="20" font-weight="bold">CRÉER UNE RANDONNÉE</text>
+    <text x="60" y="185" font-size="10">SENTIER DE LA CCN (liste déroulante : nom — difficulté)</text>
+    <text x="60" y="245" font-size="11">[Difficulté] Saison : toute l'année</text>
+    <text x="60" y="268" font-size="10">TITRE</text><text x="60" y="318" font-size="10">DESCRIPTION</text>
+    <text x="60" y="400" font-size="10">DATE</text><text x="275" y="400" font-size="10">HEURE DE DÉPART</text>
+    <text x="60" y="450" font-size="10">DURÉE (H)</text><text x="275" y="450" font-size="10">CAPACITÉ</text>
+    <text x="60" y="500" font-size="10">DATE LIMITE D'INSCRIPTION</text>
+    <text x="60" y="552" font-size="10">≤ date de la randonnée et ≥ 2 semaines avant</text>
+    <text x="80" y="590" font-size="11">CRÉER</text><text x="255" y="590" font-size="11">ANNULER</text>
+    <text x="530" y="180" font-weight="bold">POINT DE RENCONTRE</text>
+    <text x="530" y="200" font-size="11">Cliquez sur la carte (à moins de 5 km du sentier)</text>
+    <text x="715" y="445" font-size="10">★ clic de l'organisateur</text>
+    <text x="540" y="555" font-size="10">POINT DE RENCONTRE</text><text x="540" y="578">lat, lon · [Retirer le point]</text>
+  </g>
+  <g fill="#c00" font-size="11">
+    <text x="770" y="560">Changer de sentier :</text>
+    <text x="770" y="576">tracé recadré, point</text>
+    <text x="770" y="592">réinitialisé à l'accès</text>
+  </g>
+</svg>

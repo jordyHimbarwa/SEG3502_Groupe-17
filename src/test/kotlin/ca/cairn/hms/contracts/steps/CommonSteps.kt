@@ -37,14 +37,14 @@ class CommonSteps(
 ) {
     // ---------------------------------------------------------------- refus
 
-    @Then("""^(?:l'enregistrement|l'inscription|la création|l'annulation|la fermeture|la mise à jour) est refusée? avec le motif "([^"]*)"$""")
+    @Then("""^(?:l'enregistrement|l'inscription|la création|l'annulation|la fermeture|la mise à jour|la génération) est refusée? avec le motif "([^"]*)"$""")
     fun refusedWithReason(reason: String) {
         val error = world.error
         assertInstanceOf(BusinessRuleViolationException::class.java, error, "La commande aurait dû être refusée avec le motif « $reason »")
         assertEquals(reason, (error as BusinessRuleViolationException).reason)
     }
 
-    @Then("""^(?:l'enregistrement|l'inscription|la création|l'annulation|la mise à jour) est refusée? pour défaut d'autorisation$""")
+    @Then("""^(?:l'enregistrement|l'inscription|la création|l'annulation|la mise à jour|la génération) est refusée? pour défaut d'autorisation$""")
     fun refusedForAuthorization() {
         assertInstanceOf(UnauthorizedException::class.java, world.error, "La commande aurait dû être refusée pour défaut d'autorisation")
     }

@@ -1,0 +1,140 @@
+<div class="container page">
+  <p class="eyebrow">Administrateur</p>
+  <h1 class="page-title">Adminis<span class="highlight">tration</span></h1>
+
+  <div class="tabs" role="tablist">
+    <button class="pill" role="tab" [class.active]="tab() === 'hikers'" (click)="show('hikers')"><span class="pill-icon">👤</span>Randonneurs</button>
+    <button class="pill" role="tab" [class.active]="tab() === 'hikes'" (click)="show('hikes')"><span class="pill-icon">⛰</span>Randonnées et tâches</button>
+    <button class="pill" role="tab" [class.active]="tab() === 'report'" (click)="show('report')"><span class="pill-icon">📊</span>Rapport d'utilisation</button>
+  </div>
+
+  @if (success()) {
+    <div class="alert alert-success" role="status">{{ success() }}</div>
+  }
+  @if (error()) {
+    <div class="alert alert-error" role="alert">{{ error() }}</div>
+  }
+
+  @switch (tab()) {
+    @case ('hikers') {
+      <div class="panel table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Randonneur</th><th>Niveau</th><th>Adhésion</th><th>Certification de chef</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (h of hikers(); track h.hikerId) {
+              <tr>
+                <td><strong>{{ h.firstName }} {{ h.lastName }}</strong><br /><span class="muted">{{ h.email }}</span></td>
+                <td>{{ skill[h.skillLevel] }}</td>
+                <td>
+                  <select class="input" [ngModel]="h.membershipStatus" (ngModelChange)="changeStatus(h, $event)" [disabled]="busy()" aria-label="Statut d'adhésion">
+                    @for (s of statuses; track s) {
+                      <option [value]="s">{{ membership[s] }}</option>
+                    }
+                  </select>
+                </td>
+                <td>
+                  @if (h.leaderCertification; as c) {
+                    {{ c.certificateNumber }}<br /><span class="muted">jusqu'à « {{ difficulty[c.organizerLevel] }} », expire le {{ c.expiryDate | date: 'd MMM y' }}</span>
+                  } @else {
+                    <span class="muted">—</span>
+                  }
+                </td>
+                <td><button class="btn btn-ghost btn-sm" type="button" (click)="openCertification(h)">Certifier</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @case ('hikes') {
+      <section class="panel scheduler">
+        <div>
+          <h2 class="eyebrow">Tâches planifiées (ordonnanceur)</h2>
+          <p class="muted">Exécutées automatiquement chaque nuit (fermeture, 0 h 05) et chaque matin (rappels, 8 h). Déclenchez-les ici pour les tests.</p>
+        </div>
+        <div class="actions">
+          <button class="btn btn-accent" type="button" [disabled]="busy()" (click)="closeDueHikes()">Fermer les randonnées échues</button>
+          <button class="btn btn-primary" type="button" [disabled]="busy()" (click)="sendDueReminders()">Envoyer les rappels de demain</button>
+        </div>
+      </section>
+      <div class="actions"></div>
+      <app-managed-hikes [adminMode]="true" />
+    }
+    @case ('report') {
+      <form class="panel report-form" (ngSubmit)="generateReport()">
+        <div class="field">
+          <label for="trail">Sentier</label>
+          <select id="trail" class="input" name="trail" [(ngModel)]="reportTrailId">
+            <option value="" disabled>— Choisir un sentier —</option>
+            @for (t of trails(); track t.trailId) {
+              <option [value]="t.trailId">{{ t.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="field"><label for="start">Du</label><input id="start" class="input" type="date" name="start" [(ngModel)]="reportStart" /></div>
+        <div class="field"><label for="end">Au</label><input id="end" class="input" type="date" name="end" [(ngModel)]="reportEnd" /></div>
+        <button class="btn btn-primary" type="submit" [disabled]="busy()">Générer</button>
+      </form>
+
+      @if (report(); as r) {
+        <section class="panel">
+          <p class="eyebrow">Rapport d'utilisation</p>
+          <h2>{{ r.trailName }}</h2>
+          <p class="muted">Du {{ r.startDate | date: 'd MMMM y' }} au {{ r.endDate | date: 'd MMMM y' }}</p>
+          <div class="stats">
+            <div class="stat"><strong>{{ r.hikeCount }}</strong><span>Randonnées</span></div>
+            <div class="stat"><strong>{{ r.participantCount }}</strong><span>Participants</span></div>
+            <div class="stat"><strong>{{ r.cancelledHikeCount }}</strong><span>Randonnées annulées</span></div>
+          </div>
+          @if (r.hikes.length) {
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Randonnée</th><th>Date</th><th>Statut</th><th>Participants</th></tr></thead>
+                <tbody>
+                  @for (h of r.hikes; track h.hikeId) {
+                    <tr>
+                      <td>{{ h.title }}</td>
+                      <td>{{ h.startDateTime | date: 'd MMM y' }}</td>
+                      <td><span class="chip chip-{{ h.status }}">{{ hikeStatus[h.status] }}</span></td>
+                      <td>{{ h.participants }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="empty">Aucune randonnée sur ce sentier pendant la période.</p>
+          }
+          <p class="hint">Participants : inscriptions confirmées des randonnées non annulées.</p>
+        </section>
+      }
+    }
+  }
+
+  @if (certifying(); as h) {
+    <div class="modal-backdrop" (click)="certifying.set(null)">
+      <form class="panel modal" (click)="$event.stopPropagation()" (ngSubmit)="saveCertification()" role="dialog" aria-modal="true">
+        <h2>Certification de chef — {{ h.firstName }} {{ h.lastName }}</h2>
+        <div class="form-grid">
+          <div class="field full"><label for="num">Numéro de certificat</label><input id="num" class="input" name="num" [(ngModel)]="certification.certificateNumber" required /></div>
+          <div class="field"><label for="issue">Délivrance</label><input id="issue" class="input" type="date" name="issue" [(ngModel)]="certification.issueDate" /></div>
+          <div class="field"><label for="expiry">Expiration</label><input id="expiry" class="input" type="date" name="expiry" [(ngModel)]="certification.expiryDate" /></div>
+          <div class="field full">
+            <label for="level">Niveau d'organisateur (difficulté maximale)</label>
+            <select id="level" class="input" name="level" [(ngModel)]="certification.organizerLevel">
+              @for (d of difficulties; track d) {
+                <option [value]="d">{{ difficulty[d] }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" type="submit" [disabled]="busy()">Enregistrer</button>
+          <button class="btn btn-ghost" type="button" (click)="certifying.set(null)">Annuler</button>
+        </div>
+      </form>
+    </div>
+  }
+</div>

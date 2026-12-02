@@ -1,0 +1,90 @@
+<section class="hero">
+  <app-mountains />
+  <div class="container hero-content">
+    <h1>
+      Partez à la découverte<br />
+      des <span class="highlight">sentiers</span>
+    </h1>
+    <p class="lead">Randonnées de groupe sécuritaires au parc de la Gatineau, menées par des chefs certifiés.</p>
+    @if (!auth.isLoggedIn()) {
+      <div class="hero-actions">
+        <a class="btn btn-primary" routerLink="/adhesion">Devenir membre</a>
+        <a class="btn btn-ghost" routerLink="/connexion">J'ai déjà un compte</a>
+      </div>
+    }
+  </div>
+</section>
+
+<section class="container search-wrap">
+  <form class="search-card" (ngSubmit)="search()" role="search">
+    <div class="search-head">
+      <div>
+        <p class="eyebrow">Bienvenue au Club Cairn</p>
+        <h2>Que cherchez-vous ?</h2>
+      </div>
+      <div class="pills" role="group" aria-label="Difficulté">
+        @for (d of difficulties; track d) {
+          <button type="button" class="pill" [class.active]="difficulty() === d" (click)="selectDifficulty(d)" [attr.aria-pressed]="difficulty() === d">
+            <span class="pill-icon">{{ icons[d] }}</span>{{ difficultyLabel[d] }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="search-fields">
+      <label class="search-field">
+        <span>Nom du sentier</span>
+        <input class="input" name="trailName" [(ngModel)]="trailName" placeholder="p. ex. Lauriault, Western…" />
+      </label>
+      <label class="search-field">
+        <span>Date</span>
+        <input class="input" type="date" name="date" [(ngModel)]="date" />
+      </label>
+      <div class="search-buttons">
+        <button class="btn btn-accent" type="submit">Rechercher</button>
+        @if (searched()) {
+          <button class="btn btn-ghost" type="button" (click)="reset()">Effacer</button>
+        }
+      </div>
+    </div>
+
+    @if (auth.isHiker()) {
+      <div class="level-toggle">
+        <button type="button" class="pill" [class.active]="forMyLevel()" (click)="toggleMyLevel()" [attr.aria-pressed]="forMyLevel()">
+          <span class="pill-icon">✓</span>À mon niveau
+        </button>
+        <span class="muted">
+          Votre niveau : <strong>{{ skillLabel[auth.session()!.skillLevel!] }}</strong> — seules les randonnées auxquelles vous pouvez vous inscrire.
+        </span>
+      </div>
+    }
+  </form>
+</section>
+
+<section class="container results">
+  <div class="results-head">
+    <h2 class="page-title">Randonnées <span class="highlight">ouvertes</span></h2>
+    @if (!loading()) {
+      <span class="muted">{{ count() }} résultat{{ count() > 1 ? 's' : '' }}</span>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-error">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <p class="empty">Chargement des randonnées…</p>
+  } @else if (hikes().length === 0) {
+    <div class="panel empty">
+      <h3>Aucune randonnée ne correspond à vos critères</h3>
+      <p>Essayez une autre date, une autre difficulté ou un autre sentier.</p>
+    </div>
+  } @else {
+    <div class="grid">
+      @for (hike of hikes(); track hike.hikeId) {
+        <app-hike-card [hike]="hike" />
+      }
+    </div>
+  }
+</section>

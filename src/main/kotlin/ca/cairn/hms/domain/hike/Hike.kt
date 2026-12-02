@@ -1,6 +1,7 @@
 package ca.cairn.hms.domain.hike
 
 import ca.cairn.hms.domain.shared.Actor
+import ca.cairn.hms.domain.shared.GeoPoint
 import ca.cairn.hms.domain.shared.violation
 import ca.cairn.hms.domain.trail.TrailDifficulty
 import java.time.LocalDateTime
@@ -19,6 +20,8 @@ class Hike(
     status: HikeStatus,
     statusHistory: List<StatusChange>,
     cancellationReason: String? = null,
+    /** Point de rencontre choisi par l'organisateur sur la carte (fonctionnalité Carte de randonnée). */
+    val meetingPoint: GeoPoint? = null,
 ) {
     init {
         if (capacity <= 0) violation("capacité invalide")
@@ -94,6 +97,7 @@ class Hike(
             difficulty: TrailDifficulty,
             capacity: Int,
             createdAt: LocalDateTime,
+            meetingPoint: GeoPoint? = null,
         ) = Hike(
             id = id,
             organizerId = organizerId,
@@ -105,6 +109,7 @@ class Hike(
             capacity = capacity,
             status = HikeStatus.OPEN,
             statusHistory = listOf(StatusChange(HikeStatus.OPEN, Actor.User(organizerId), createdAt)),
+            meetingPoint = meetingPoint,
         )
     }
 }

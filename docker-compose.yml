@@ -1,0 +1,75 @@
+# CAR-HMS — système complet : docker compose up --build
+#   Application : http://localhost:8080
+#   Courriels envoyés (Mailpit) : http://localhost:8025
+name: car-hms
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: carhms
+      POSTGRES_USER: carhms
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-carhms}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U carhms -d carhms"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [data]
+    # Aucun port publié : la base n'est joignable que par le back-end.
+
+  mailpit:
+    # Serveur SMTP de développement : reçoit les courriels et les affiche dans une interface Web.
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+    networks: [data]
+
+  backend:
+    build: .
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/carhms
+      DB_USER: carhms
+      DB_PASSWORD: ${DB_PASSWORD:-carhms}
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+      # Pour simuler une panne du service météo : WEATHER_API_URL=http://meteo.invalide docker compose up -d backend
+      WEATHER_API_URL: ${WEATHER_API_URL:-https://api.open-meteo.com/v1/forecast}
+      CCN_API_URL: ${CCN_API_URL:-https://services2.arcgis.com/WLyMuW006nKOfa5Z/ArcGIS/rest/services/NCC_Paths_and_Trails/FeatureServer/1/query?where=PORTFOLIO%3D%27Gatineau%20Park%20%2F%20Parc%20de%20la%20Gatineau%27&outFields=OBJECTID%2CTRAIL_NAME%2CTRAIL_NAME_FR%2CTRAIL_NUMB%2CTRAIL_TYPE%2CHIKING%2CDIFFICULTY%2CSEASON%2CSECTOR&outSR=4326&f=geojson&resultRecordCount=2000}
+      # Clé AES-256 de chiffrement des informations personnelles (à remplacer en production).
+      PERSONAL_DATA_KEY: ${PERSONAL_DATA_KEY:-PA4JBkw2njRfaR4IZ2CjwluvrHNqpi4w+DTPghc4UyQ=}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      # Horaires de l'ordonnanceur (cron Spring : s min h j mois jour-sem).
+      CLOSE_CRON: ${CLOSE_CRON:-0 5 0 * * *}
+      REMINDER_CRON: ${REMINDER_CRON:-0 0 8 * * *}
+      TZ: America/Toronto
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    networks: [data, web]
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [web]
+
+networks:
+  data:
+  web:
+
+volumes:
+  db-data:

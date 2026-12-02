@@ -20,6 +20,9 @@ class SignUpFacade(
     fun getSignUp(signUpId: UUID): SignUp =
         signUpRepository.findById(signUpId) ?: throw EntityNotFoundException("inscription introuvable")
 
+    /** Inscriptions d'un randonneur, les plus récentes en premier. */
+    fun signUpsOf(hikerId: UUID): List<SignUp> = signUpRepository.findByHikerId(hikerId).sortedByDescending { it.signedUpAt }
+
     fun confirmedSignUps(hikeId: UUID): List<SignUp> =
         signUpRepository.findByHikeId(hikeId).filter { it.status == SignUpStatus.CONFIRMED }
 

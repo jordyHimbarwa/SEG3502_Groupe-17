@@ -11,4 +11,10 @@ interface CcnTrailService {
      * @throws CcnServiceUnavailableException si la CCN ne répond pas.
      */
     fun findTrail(trailId: String): Trail?
+
+    /**
+     * @return tous les sentiers publiés par la CCN.
+     * @throws CcnServiceUnavailableException si la CCN ne répond pas.
+     */
+    fun listTrails(): List<Trail>
 }

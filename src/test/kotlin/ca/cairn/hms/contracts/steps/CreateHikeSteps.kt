@@ -1,5 +1,6 @@
 package ca.cairn.hms.contracts.steps
 
+import ca.cairn.hms.application.dtos.queries.CoordinatesDto
 import ca.cairn.hms.application.dtos.queries.CreateHikeQuery
 import ca.cairn.hms.application.dtos.queries.SignUpForHikeQuery
 import ca.cairn.hms.application.usecases.CreateHike
@@ -9,6 +10,7 @@ import ca.cairn.hms.contracts.support.ScenarioContext
 import ca.cairn.hms.contracts.support.TestData
 import ca.cairn.hms.domain.hike.HikeCreated
 import ca.cairn.hms.domain.hiker.SkillLevel
+import ca.cairn.hms.domain.shared.GeoPoint
 import ca.cairn.hms.domain.signup.SignUpStatus
 import ca.cairn.hms.stubs.CcnTrailServiceStub
 import ca.cairn.hms.stubs.DomainEventEmitterStub
@@ -104,6 +106,26 @@ class CreateHikeSteps(
         trailId: String,
     ) = create(email, trailId, DEFAULT_DATE, DEFAULT_DATE.minusDays(7), DEFAULT_CAPACITY)
 
+    @When("""^"([^"]*)" crée une randonnée sur le sentier "([^"]*)" avec le point de rencontre (-?[\d.]+), (-?[\d.]+)$""")
+    fun createHikeWithMeetingPoint(
+        email: String,
+        trailId: String,
+        latitude: String,
+        longitude: String,
+    ) = create(
+        email, trailId, DEFAULT_DATE, DEFAULT_DATE.minusDays(7), DEFAULT_CAPACITY,
+        meetingPoint = CoordinatesDto(latitude.toDouble(), longitude.toDouble()),
+    )
+
+    @Then("""^le point de rencontre de la randonnée est (-?[\d.]+), (-?[\d.]+)$""")
+    fun meetingPointIs(
+        latitude: String,
+        longitude: String,
+    ) {
+        // Les nombres sont lus en notation décimale avec un point, indépendamment de la langue du contrat.
+        assertEquals(GeoPoint(latitude.toDouble(), longitude.toDouble()), hikes.findById(world.createdHikeId!!)!!.meetingPoint)
+    }
+
     @Suppress("LongParameterList")
     private fun create(
         email: String,
@@ -114,6 +136,7 @@ class CreateHikeSteps(
         title: String = "Randonnée de test",
         hour: Int = 9,
         durationHours: Int = 3,
+        meetingPoint: CoordinatesDto? = null,
     ) {
         world.countBefore = hikes.count()
         world.attempt {
@@ -128,6 +151,7 @@ class CreateHikeSteps(
                         expectedDuration = Duration.ofHours(durationHours.toLong()),
                         signUpDeadline = deadline,
                         capacity = capacity,
+                        meetingPoint = meetingPoint,
                     ),
                 )
             world.createdHikeId = id

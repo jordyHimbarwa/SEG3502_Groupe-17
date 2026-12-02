@@ -5,6 +5,7 @@ import ca.cairn.hms.domain.hike.Hike
 import ca.cairn.hms.domain.hiker.Hiker
 import ca.cairn.hms.domain.trail.Trail
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /** Contenu des courriels envoyés aux randonneurs. */
 object EmailMessages {
@@ -71,6 +72,7 @@ object EmailMessages {
                 append("Heure de début : ${hike.schedule.startDateTime.format(TIME)}\n")
                 append("Sentier : ${trail?.name ?: hike.trailId}\n")
                 append("Point de départ : ${trail?.startPoint ?: "à confirmer"}\n")
+                hike.meetingPoint?.let { append("Point de rencontre : %.5f, %.5f\n".format(Locale.ROOT, it.latitude, it.longitude)) }
                 if (weatherWarning) append(WEATHER_WARNING)
             }
         return EmailMessage(hiker.email, REMINDER_SUBJECT, body)

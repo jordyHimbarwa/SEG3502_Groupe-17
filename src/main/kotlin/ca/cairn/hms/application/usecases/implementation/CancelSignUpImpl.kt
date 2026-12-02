@@ -11,10 +11,12 @@ import ca.cairn.hms.domain.shared.Actor
 import ca.cairn.hms.domain.shared.UnauthorizedException
 import ca.cairn.hms.domain.signup.SignUpFacade
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.time.LocalDateTime
 
 @Service
+@Transactional
 class CancelSignUpImpl(
     private val authenticationService: AuthenticationService,
     private val hikerFacade: HikerFacade,

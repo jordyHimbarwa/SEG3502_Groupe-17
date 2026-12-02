@@ -1,5 +1,6 @@
 package ca.cairn.hms.application.dtos.results
 
+import ca.cairn.hms.application.dtos.queries.CoordinatesDto
 import ca.cairn.hms.domain.hike.HikeStatus
 import ca.cairn.hms.domain.trail.TrailDifficulty
 import java.time.Duration
@@ -20,4 +21,8 @@ data class HikeSummaryDto(
     val organizerName: String,
     val remainingSpots: Int,
     val status: HikeStatus,
+    val trailId: String = "",
+    val capacity: Int = 0,
+    val waitlistCount: Int = 0,
+    val meetingPoint: CoordinatesDto? = null,
 )

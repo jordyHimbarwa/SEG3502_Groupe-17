@@ -49,3 +49,14 @@ Fonctionnalité: CreateHike.createHike
     Et que le sentier "T-101" figure dans la copie locale des sentiers de la CCN
     Quand "org@exemple.ca" crée une randonnée valide sur le sentier "T-101"
     Alors la randonnée est créée à partir de la copie locale des sentiers
+
+  # Fonctionnalité bonus : Carte de randonnée
+  Scénario: Création avec un point de rencontre choisi sur la carte
+    Quand "org@exemple.ca" crée une randonnée sur le sentier "T-101" avec le point de rencontre 45.501, -75.849
+    Alors la randonnée reçoit un identifiant unique
+    Et le point de rencontre de la randonnée est 45.501, -75.849
+
+  Scénario: Point de rencontre trop éloigné du sentier
+    Quand "org@exemple.ca" crée une randonnée sur le sentier "T-101" avec le point de rencontre 45.65, -75.6
+    Alors la création est refusée avec le motif "point de rencontre trop éloigné du sentier"
+    Et aucune randonnée n'est créée

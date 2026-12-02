@@ -1,0 +1,74 @@
+<div class="container page">
+  <a routerLink="/organisateur">← Mes randonnées</a>
+  <p class="eyebrow">Organisateur</p>
+  <h1 class="page-title">Créer une <span class="highlight">randonnée</span></h1>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="two-columns">
+    <section class="panel">
+      @if (error()) {
+        <div class="alert alert-error" role="alert">{{ error() }}</div>
+      }
+      <h2>Sentier de la CCN</h2>
+      <div class="field">
+        <label for="trail">Sentier</label>
+        <select id="trail" class="input" formControlName="trailId">
+          <option value="" disabled>— Choisir un sentier ({{ trails().length }}) —</option>
+          @for (t of trails(); track t.trailId) {
+            <option [value]="t.trailId">{{ t.name }} — {{ difficulty[t.difficulty] }}</option>
+          }
+        </select>
+        @if (trail(); as t) {
+          <div class="trail-info">
+            <span class="chip chip-{{ t.difficulty }}">{{ difficulty[t.difficulty] }}</span>
+            <span class="muted">Saison : {{ season(t.seasonStart, t.seasonEnd) }}</span>
+          </div>
+        }
+      </div>
+
+      <h2 class="actions">Randonnée</h2>
+      <div class="form-grid">
+        <div class="field full"><label for="title">Titre</label><input id="title" class="input" formControlName="title" /></div>
+        <div class="field full"><label for="desc">Description</label><textarea id="desc" class="input" formControlName="description"></textarea></div>
+        <div class="field"><label for="date">Date</label><input id="date" class="input" type="date" formControlName="date" /></div>
+        <div class="field"><label for="time">Heure de départ</label><input id="time" class="input" type="time" formControlName="time" /></div>
+        <div class="field">
+          <label for="duration">Durée prévue (heures)</label>
+          <input id="duration" class="input" type="number" step="0.25" min="0.25" formControlName="durationHours" />
+        </div>
+        <div class="field"><label for="capacity">Capacité</label><input id="capacity" class="input" type="number" min="1" formControlName="capacity" /></div>
+        <div class="field full">
+          <label for="deadline">Date limite d'inscription</label>
+          <input id="deadline" class="input" type="date" formControlName="signUpDeadline" />
+          <span class="hint">Au plus tard le jour de la randonnée, et au plus 2 semaines avant.</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit" [disabled]="busy()">Créer la randonnée</button>
+        <a class="btn btn-ghost" routerLink="/organisateur">Annuler</a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Point de rencontre</h2>
+      <p class="muted">Cliquez sur la carte pour choisir où le groupe se réunit (à moins de 5 km du sentier).</p>
+      <app-trail-map
+        [route]="trail()?.route ?? []"
+        [start]="trail()?.startLocation ?? null"
+        [meetingPoint]="meetingPoint()"
+        [selectable]="true"
+        (pointSelected)="selectPoint($event)"
+      />
+      <div class="facts">
+        <div class="fact">
+          <span class="fact-label">Point de rencontre</span>
+          @if (meetingPoint(); as p) {
+            <span class="fact-value coords">{{ p.latitude | number: '1.5-5' : 'en-US' }}, {{ p.longitude | number: '1.5-5' : 'en-US' }}</span>
+            <button class="btn btn-ghost btn-sm remove" type="button" (click)="meetingPoint.set(null)">Retirer le point</button>
+          } @else {
+            <span class="fact-value muted">Aucun (accès au sentier)</span>
+          }
+        </div>
+      </div>
+    </section>
+  </form>
+</div>

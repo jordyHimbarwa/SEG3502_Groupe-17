@@ -21,6 +21,10 @@ class HikerFacade(
     fun getHiker(hikerId: UUID): Hiker =
         hikerRepository.findById(hikerId) ?: throw EntityNotFoundException("randonneur introuvable")
 
+    /** Tous les randonneurs, triés par nom. */
+    fun listHikers(): List<Hiker> =
+        hikerRepository.findAll().sortedWith(compareBy({ it.personalInformation.lastName }, { it.personalInformation.firstName }))
+
     @Suppress("LongParameterList")
     fun registerHiker(
         email: String,

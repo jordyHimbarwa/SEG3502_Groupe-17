@@ -12,6 +12,7 @@ import ca.cairn.hms.domain.hiker.PersonalInformation
 import ca.cairn.hms.domain.hiker.SkillLevel
 import ca.cairn.hms.domain.hiker.Waiver
 import ca.cairn.hms.domain.shared.Actor
+import ca.cairn.hms.domain.shared.GeoPoint
 import ca.cairn.hms.domain.signup.SignUp
 import ca.cairn.hms.domain.signup.SignUpStatus
 import ca.cairn.hms.domain.trail.OpeningSeason
@@ -111,7 +112,7 @@ class TestData(
         difficulty: TrailDifficulty = TrailDifficulty.EASY,
         season: OpeningSeason = OpeningSeason.ALL_YEAR,
         hikingAllowed: Boolean = true,
-    ) = Trail(id, name, difficulty, season, hikingAllowed, "Stationnement du $name")
+    ) = Trail(id, name, difficulty, season, hikingAllowed, "Stationnement du $name", TRAIL_START, listOf(TRAIL_ROUTE))
 
     // ---------------------------------------------------------------- randonnées
 
@@ -151,9 +152,10 @@ class TestData(
         schedule: HikeSchedule = defaultSchedule(status),
         organizerEmail: String = "organisateur@exemple.ca",
         trailName: String = "Sentier $title",
+        trailId: String = "T-${title.hashCode().toUInt()}",
     ): Hike {
         val organizer = existingOrNewOrganizer(organizerEmail)
-        val trail = trail("T-${title.hashCode().toUInt()}", trailName, difficulty)
+        val trail = trail(trailId, trailName, difficulty)
         trails.save(trail)
 
         val created = clock.now().minusDays(20)
@@ -229,4 +231,10 @@ class TestData(
     ): SignUp? = signUps.findByHikeId(hikeId).lastOrNull { it.hikerId == world.userIds[email] }
 
     fun moveClockTo(dateTime: LocalDateTime) = clock.setTo(dateTime)
+
+    companion object {
+        /** Tous les sentiers des contrats partent du même point du parc de la Gatineau. */
+        val TRAIL_START = GeoPoint(45.50, -75.85)
+        val TRAIL_ROUTE = listOf(TRAIL_START, GeoPoint(45.505, -75.845), GeoPoint(45.51, -75.84))
+    }
 }

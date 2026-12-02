@@ -9,11 +9,13 @@ import ca.cairn.hms.domain.hiker.HikerFacade
 import ca.cairn.hms.domain.hiker.PersonalInformation
 import ca.cairn.hms.domain.shared.BusinessRuleViolationException
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.time.LocalDateTime
 import java.util.UUID
 
 @Service
+@Transactional
 class RegisterHikerImpl(
     private val invitationCodeService: InvitationCodeService,
     private val authenticationService: AuthenticationService,

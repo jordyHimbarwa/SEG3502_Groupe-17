@@ -38,6 +38,8 @@ class HikerRepositoryStub : HikerRepository {
 
     override fun findByEmail(email: String): Hiker? = hikers.values.find { it.email.equals(email.trim(), ignoreCase = true) }
 
+    override fun findAll(): List<Hiker> = hikers.values.toList()
+
     override fun save(hiker: Hiker) {
         hikers[hiker.id] = hiker
     }
@@ -54,6 +56,8 @@ class SignUpRepositoryStub : SignUpRepository {
 
     override fun findByHikeId(hikeId: UUID): List<SignUp> = signUps.values.filter { it.hikeId == hikeId }
 
+    override fun findByHikerId(hikerId: UUID): List<SignUp> = signUps.values.filter { it.hikerId == hikerId }
+
     override fun save(signUp: SignUp) {
         signUps[signUp.id] = signUp
     }
@@ -67,6 +71,8 @@ class TrailRepositoryStub : TrailRepository {
     private val trails = linkedMapOf<String, Trail>()
 
     override fun findById(id: String): Trail? = trails[id]
+
+    override fun findAll(): List<Trail> = trails.values.toList()
 
     override fun save(trail: Trail) {
         trails[trail.id] = trail

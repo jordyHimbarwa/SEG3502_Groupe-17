@@ -11,6 +11,8 @@ import ca.cairn.hms.application.services.WeatherService
 import ca.cairn.hms.application.services.WeatherServiceUnavailableException
 import ca.cairn.hms.domain.shared.DomainEvent
 import ca.cairn.hms.domain.shared.DomainEventEmitter
+import ca.cairn.hms.domain.shared.GeoPoint
+import ca.cairn.hms.domain.shared.UnauthenticatedException
 import ca.cairn.hms.domain.trail.Trail
 import io.cucumber.spring.ScenarioScope
 import org.springframework.stereotype.Component
@@ -51,10 +53,13 @@ class WeatherServiceStub : WeatherService {
     var forecast: WeatherForecast? = null
     var available = true
 
+    var lastLocation: GeoPoint? = null
+
     override fun forecast(
-        location: String,
+        location: GeoPoint,
         date: LocalDate,
     ): WeatherForecast {
+        lastLocation = location
         if (!available) throw WeatherServiceUnavailableException()
         return forecast ?: throw WeatherServiceUnavailableException()
     }
@@ -71,6 +76,12 @@ class CcnTrailServiceStub : CcnTrailService {
         calls++
         if (!available) throw CcnServiceUnavailableException()
         return trails[trailId]
+    }
+
+    override fun listTrails(): List<Trail> {
+        calls++
+        if (!available) throw CcnServiceUnavailableException()
+        return trails.values.toList()
     }
 }
 
@@ -100,6 +111,22 @@ class AuthenticationServiceStub : AuthenticationService {
     ) {
         credentials[userId] = email to password
     }
+
+    override fun logIn(
+        email: String,
+        password: String,
+    ): UUID {
+        val userId = credentials.entries.firstOrNull { it.value == (email to password) }?.key
+        userId ?: throw UnauthenticatedException("identifiants invalides")
+        authenticated += userId
+        return userId
+    }
+
+    override fun logOut() {
+        authenticated.clear()
+    }
+
+    override fun emailOf(userId: UUID): String? = credentials[userId]?.first
 }
 
 @Component
