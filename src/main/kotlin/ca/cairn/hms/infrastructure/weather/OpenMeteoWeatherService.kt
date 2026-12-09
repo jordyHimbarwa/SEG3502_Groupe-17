@@ -43,11 +43,13 @@ class OpenMeteoWeatherService(
             try {
                 client.get()
                     .uri(
-                        "$url?latitude={lat}&longitude={lon}&daily=weather_code&timezone=America%2FToronto&start_date={d}&end_date={d}",
-                        location.latitude,
-                        location.longitude,
-                        date,
-                        date,
+                        "$url?latitude={lat}&longitude={lon}&daily=weather_code&timezone={tz}&start_date={d}&end_date={d}",
+                        mapOf(
+                            "lat" to location.latitude,
+                            "lon" to location.longitude,
+                            "tz" to "America/Toronto",
+                            "d" to date,
+                        ),
                     ).retrieve()
                     .body(JsonNode::class.java)
             } catch (e: Exception) {

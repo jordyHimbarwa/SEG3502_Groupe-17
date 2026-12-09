@@ -1,0 +1,10 @@
+.git
+.gradle
+.kotlin
+.vscode
+.idea
+build
+bin
+frontend
+docs
+*.md
