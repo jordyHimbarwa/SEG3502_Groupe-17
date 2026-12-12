@@ -13,7 +13,7 @@ Date : 9 décembre 2026
 | Membre | Nom d'utilisateur GitHub | Numéro d'étudiant |
 |---|---|---|
 | Jordy-Ardy Himbarwa | jordyHimbarwa | 300253195 |
-| Mena Girgis | _À compléter_ | 300293273 |
+| Mena Girgis | menaGI | 300293273 |
 
 </div>
 
@@ -29,12 +29,10 @@ la fonctionnalité bonus « Carte de randonnée » et la déclaration d'utilisat
 
 ## 2. Description de l'équipe et des rôles
 
-| Membre | Tâches réalisées | Pourcentage | Heures |
-|---|---|---|---|
-| Jordy-Ardy Himbarwa | _À compléter_ | _%_ | _h_ |
-| Mena Girgis | _À compléter_ | _%_ | _h_ |
-
-> _À compléter par l'équipe : répartition réelle du travail et, s'il y a lieu, explication d'une répartition inégale._
+| Membre | Tâches réalisées | Pourcentage |
+|---|---|---|
+| Jordy-Ardy Himbarwa | Code (back-end et front-end) et vidéo de démonstration | 52 % |
+| Mena Girgis | Exigences, diagrammes et rédaction du rapport | 48 % |
 
 ## 3. Hypothèses
 
@@ -274,8 +272,7 @@ visuel fourni par l'équipe, l'outil a produit :
   insuffisant, inscription confirmée, liste d'attente, création d'une randonnée avec point de rencontre,
   administration et rapport ;
 - pannes simulées : météo (`WEATHER_API_URL` invalide : rappels envoyés sans avertissement), CCN (`CCN_API_URL`
-  invalide : création à partir de la copie locale) et courriel (Mailpit arrêté : inscription enregistrée) ;
-- _à compléter par l'équipe : relecture du code et du document, et vérification de leur conformité avec les livrables 1 et 2._
+  invalide : création à partir de la copie locale) et courriel (Mailpit arrêté : inscription enregistrée).
 
 ## 7. Démonstration
 
