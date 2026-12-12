@@ -279,7 +279,7 @@ visuel fourni par l'équipe, l'outil a produit :
 
 ## 7. Démonstration
 
-Vidéo de démonstration : _lien à ajouter (YouTube, OneDrive ou Google Drive)._
+Vidéo de démonstration : https://app.screencastify.com/watch/nTTT2OTBKZyfkWGOGVbj
 
 Plan suggéré (environ 10 minutes) :
 
